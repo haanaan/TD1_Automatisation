@@ -1,0 +1,19 @@
+FROM php:8.4
+
+RUN apt-get update && \
+    apt-get install --yes --force-yes \
+    cron openssl
+
+RUN curl -sSLf \
+    -o /usr/local/bin/install-php-extensions \
+    https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions && \
+    chmod +x /usr/local/bin/install-php-extensions
+
+RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
+RUN sh -""
+RUN install-php-extensions  gettext iconv intl  tidy zip sockets
+RUN install-php-extensions  pgsql mysqli
+RUN install-php-extensions  pdo_mysql pdo_pgsql
+RUN install-php-extensions  xdebug
+RUN install-php-extensions @composer
+EXPOSE 80
